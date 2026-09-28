@@ -46,7 +46,7 @@ func parseNumber(input []rune, pos int) (float64, int, error) {
 			dotCount++
 
 			if dotCount > 1 {
-				return 0, pos, fmt.Errorf("invalid number")
+				return 0, pos, fmt.Errorf("%w %q", ErrInvalidNumber, string(input[start:pos]))
 			}
 
 			pos++
@@ -59,16 +59,12 @@ func parseNumber(input []rune, pos int) (float64, int, error) {
 	numberString := string(input[start:pos])
 
 	if numberString == "." {
-		return 0, pos, fmt.Errorf("invalid number")
+		return 0, pos, fmt.Errorf("%w %q", ErrInvalidNumber, numberString)
 	}
 
 	value, err := strconv.ParseFloat(numberString, 64)
 	if err != nil {
-		return 0, pos, fmt.Errorf(
-			"invalid number %q: %w",
-			numberString,
-			err,
-		)
+		return 0, pos, fmt.Errorf("%w %q: %v", ErrInvalidNumber, numberString, err)
 	}
 
 	return value, pos, nil
@@ -118,7 +114,7 @@ func closeParen(output *[]Token, operators *Stack[Operator]) error {
 		})
 	}
 
-	return fmt.Errorf("unmatched ')'")
+	return ErrUnmatchedParen
 }
 
 func flushOperators(output *[]Token, operators *Stack[Operator]) error {
@@ -126,7 +122,7 @@ func flushOperators(output *[]Token, operators *Stack[Operator]) error {
 		op := operators.Pop()
 
 		if op.Op == '(' {
-			return fmt.Errorf("unclosed '('")
+			return ErrUnclosedParen
 		}
 
 		*output = append(*output, Token{
@@ -172,7 +168,7 @@ func toRPN(expression string) ([]Token, error) {
 
 		if ch == '(' {
 			if !expectOperand {
-				return nil, fmt.Errorf("missing operator before '('")
+				return nil, ErrMissingOperator
 			}
 
 			operators.Push(Operator{
@@ -186,7 +182,7 @@ func toRPN(expression string) ([]Token, error) {
 
 		if ch == ')' {
 			if expectOperand {
-				return nil, fmt.Errorf("unexpected ')'")
+				return nil, ErrUnexpectedRParen
 			}
 
 			if err := closeParen(&output, &operators); err != nil {
@@ -202,7 +198,7 @@ func toRPN(expression string) ([]Token, error) {
 			unary := ch == '-' && expectOperand
 
 			if expectOperand && !unary {
-				return nil, fmt.Errorf("unexpected operator %q", ch)
+				return nil, fmt.Errorf("%w %q", ErrUnexpectedOperator, ch)
 			}
 
 			pushOperator(&output, &operators,
@@ -217,10 +213,7 @@ func toRPN(expression string) ([]Token, error) {
 			continue
 		}
 
-		return nil, fmt.Errorf(
-			"unexpected character %q",
-			ch,
-		)
+		return nil, fmt.Errorf("%w %q", ErrUnexpectedChar, ch)
 	}
 
 	if err := flushOperators(&output, &operators); err != nil {
@@ -228,13 +221,11 @@ func toRPN(expression string) ([]Token, error) {
 	}
 
 	if len(output) == 0 {
-		return nil, fmt.Errorf("empty expression")
+		return nil, ErrEmptyExpression
 	}
 
 	if expectOperand {
-		return nil, fmt.Errorf(
-			"expression ends with operator",
-		)
+		return nil, ErrEndsWithOperator
 	}
 
 	return output, nil

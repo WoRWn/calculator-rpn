@@ -22,12 +22,12 @@ func evaluateRPN(tokens []Token) (float64, error) {
 			}
 
 		default:
-			return 0, fmt.Errorf("unknown token type %v", token.Type)
+			return 0, fmt.Errorf("%w: %v", ErrUnknownTokenType, token.Type)
 		}
 	}
 
 	if values.Len() != 1 {
-		return 0, fmt.Errorf("invalid expression")
+		return 0, ErrInvalidExpression
 	}
 
 	return values.Pop(), nil
@@ -35,7 +35,7 @@ func evaluateRPN(tokens []Token) (float64, error) {
 
 func evaluateUnary(values *Stack[float64], op Operator) error {
 	if values.Empty() {
-		return fmt.Errorf("missing operand for unary %q", op.Op)
+		return fmt.Errorf("%w: unary %q", ErrMissingOperand, op.Op)
 	}
 
 	value := values.Pop()
@@ -46,13 +46,13 @@ func evaluateUnary(values *Stack[float64], op Operator) error {
 		return nil
 
 	default:
-		return fmt.Errorf("unknown unary operator %q", op.Op)
+		return fmt.Errorf("%w: unary %q", ErrUnknownOperator, op.Op)
 	}
 }
 
 func evaluateBinary(values *Stack[float64], op Operator) error {
 	if values.Len() < 2 {
-		return fmt.Errorf("not enough operands for operator %q", op.Op)
+		return fmt.Errorf("%w: %q", ErrNotEnoughOperands, op.Op)
 	}
 
 	right := values.Pop()
@@ -72,13 +72,13 @@ func evaluateBinary(values *Stack[float64], op Operator) error {
 
 	case '/':
 		if right == 0 {
-			return fmt.Errorf("division by zero")
+			return ErrDivisionByZero
 		}
 
 		result = left / right
 
 	default:
-		return fmt.Errorf("unknown operator %q", op.Op)
+		return fmt.Errorf("%w: %q", ErrUnknownOperator, op.Op)
 	}
 
 	values.Push(result)
