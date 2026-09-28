@@ -223,6 +223,10 @@ func toRPN(expression string) ([]Token, error) {
 		)
 	}
 
+	if err := flushOperators(&output, &operators); err != nil {
+		return nil, err
+	}
+
 	if len(output) == 0 {
 		return nil, fmt.Errorf("empty expression")
 	}
@@ -231,10 +235,6 @@ func toRPN(expression string) ([]Token, error) {
 		return nil, fmt.Errorf(
 			"expression ends with operator",
 		)
-	}
-
-	if err := flushOperators(&output, &operators); err != nil {
-		return nil, err
 	}
 
 	return output, nil
