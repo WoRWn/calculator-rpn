@@ -22,7 +22,7 @@ func evaluateRPN(tokens []Token) (float64, error) {
 			}
 
 		default:
-			return 0, fmt.Errorf("unknown token type")
+			return 0, fmt.Errorf("unknown token type %v", token.Type)
 		}
 	}
 
