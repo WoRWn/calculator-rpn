@@ -1,6 +1,9 @@
 package calculator
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+)
 
 var (
 	ErrEmptyExpression    = errors.New("empty expression")
@@ -19,3 +22,39 @@ var (
 	ErrUnknownTokenType   = errors.New("unknown token type")
 	ErrInvalidExpression  = errors.New("invalid expression")
 )
+
+func errUnexpectedChar(ch rune) error {
+	return fmt.Errorf("%w %q", ErrUnexpectedChar, ch)
+}
+
+func errUnexpectedOperator(ch rune) error {
+	return fmt.Errorf("%w %q", ErrUnexpectedOperator, ch)
+}
+
+func errInvalidNumber(s string) error {
+	return fmt.Errorf("%w %q", ErrInvalidNumber, s)
+}
+
+func errInvalidNumberCause(s string, err error) error {
+	return fmt.Errorf("%w %q: %v", ErrInvalidNumber, s, err)
+}
+
+func errUnknownOperator(op rune) error {
+	return fmt.Errorf("%w %q", ErrUnknownOperator, op)
+}
+
+func errUnknownUnaryOperator(op rune) error {
+	return fmt.Errorf("%w: unary %q", ErrUnknownOperator, op)
+}
+
+func errMissingUnaryOperand(op rune) error {
+	return fmt.Errorf("%w: unary %q", ErrMissingOperand, op)
+}
+
+func errNotEnoughOperands(op rune) error {
+	return fmt.Errorf("%w: %q", ErrNotEnoughOperands, op)
+}
+
+func errUnknownTokenType(t TokenType) error {
+	return fmt.Errorf("%w: %v", ErrUnknownTokenType, t)
+}

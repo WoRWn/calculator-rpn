@@ -1,7 +1,6 @@
 package calculator
 
 import (
-	"fmt"
 	"strconv"
 	"unicode"
 )
@@ -46,7 +45,7 @@ func parseNumber(input []rune, pos int) (float64, int, error) {
 			dotCount++
 
 			if dotCount > 1 {
-				return 0, pos, fmt.Errorf("%w %q", ErrInvalidNumber, string(input[start:pos]))
+				return 0, pos, errInvalidNumber(string(input[start:pos]))
 			}
 
 			pos++
@@ -59,12 +58,12 @@ func parseNumber(input []rune, pos int) (float64, int, error) {
 	numberString := string(input[start:pos])
 
 	if numberString == "." {
-		return 0, pos, fmt.Errorf("%w %q", ErrInvalidNumber, numberString)
+		return 0, pos, errInvalidNumber(numberString)
 	}
 
 	value, err := strconv.ParseFloat(numberString, 64)
 	if err != nil {
-		return 0, pos, fmt.Errorf("%w %q: %v", ErrInvalidNumber, numberString, err)
+		return 0, pos, errInvalidNumberCause(numberString, err)
 	}
 
 	return value, pos, nil
@@ -198,7 +197,7 @@ func toRPN(expression string) ([]Token, error) {
 			unary := ch == '-' && expectOperand
 
 			if expectOperand && !unary {
-				return nil, fmt.Errorf("%w %q", ErrUnexpectedOperator, ch)
+				return nil, errUnexpectedOperator(ch)
 			}
 
 			pushOperator(&output, &operators,
@@ -213,7 +212,7 @@ func toRPN(expression string) ([]Token, error) {
 			continue
 		}
 
-		return nil, fmt.Errorf("%w %q", ErrUnexpectedChar, ch)
+		return nil, errUnexpectedChar(ch)
 	}
 
 	if err := flushOperators(&output, &operators); err != nil {

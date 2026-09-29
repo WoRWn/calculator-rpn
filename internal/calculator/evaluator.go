@@ -1,7 +1,5 @@
 package calculator
 
-import "fmt"
-
 func evaluateRPN(tokens []Token) (float64, error) {
 	var values Stack[float64]
 
@@ -22,7 +20,7 @@ func evaluateRPN(tokens []Token) (float64, error) {
 			}
 
 		default:
-			return 0, fmt.Errorf("%w: %v", ErrUnknownTokenType, token.Type)
+			return 0, errUnknownTokenType(token.Type)
 		}
 	}
 
@@ -35,7 +33,7 @@ func evaluateRPN(tokens []Token) (float64, error) {
 
 func evaluateUnary(values *Stack[float64], op Operator) error {
 	if values.Empty() {
-		return fmt.Errorf("%w: unary %q", ErrMissingOperand, op.Op)
+		return errMissingUnaryOperand(op.Op)
 	}
 
 	value := values.Pop()
@@ -46,13 +44,13 @@ func evaluateUnary(values *Stack[float64], op Operator) error {
 		return nil
 
 	default:
-		return fmt.Errorf("%w: unary %q", ErrUnknownOperator, op.Op)
+		return errUnknownUnaryOperator(op.Op)
 	}
 }
 
 func evaluateBinary(values *Stack[float64], op Operator) error {
 	if values.Len() < 2 {
-		return fmt.Errorf("%w: %q", ErrNotEnoughOperands, op.Op)
+		return errNotEnoughOperands(op.Op)
 	}
 
 	right := values.Pop()
@@ -78,7 +76,7 @@ func evaluateBinary(values *Stack[float64], op Operator) error {
 		result = left / right
 
 	default:
-		return fmt.Errorf("%w: %q", ErrUnknownOperator, op.Op)
+		return errUnknownOperator(op.Op)
 	}
 
 	values.Push(result)
