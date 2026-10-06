@@ -9,14 +9,8 @@ func evaluateRPN(tokens []Token) (float64, error) {
 			values.Push(token.Value)
 
 		case TokenOperator:
-			if token.Op.Unary {
-				if err := evaluateUnary(&values, token.Op); err != nil {
-					return 0, err
-				}
-			} else {
-				if err := evaluateBinary(&values, token.Op); err != nil {
-					return 0, err
-				}
+			if err := evaluateOperator(&values, token.Op); err != nil {
+				return 0, err
 			}
 
 		default:
@@ -29,6 +23,14 @@ func evaluateRPN(tokens []Token) (float64, error) {
 	}
 
 	return values.Pop(), nil
+}
+
+func evaluateOperator(values *Stack[float64], op Operator) error {
+	if op.Unary {
+		return evaluateUnary(values, op)
+	}
+
+	return evaluateBinary(values, op)
 }
 
 func evaluateUnary(values *Stack[float64], op Operator) error {
