@@ -45,7 +45,7 @@ func parseNumber(input []rune, pos int) (float64, int, error) {
 			dotCount++
 
 			if dotCount > 1 {
-				return 0, pos, errInvalidNumber(string(input[start:pos]))
+				return 0, pos, wrapError(ErrInvalidNumber, "%q", string(input[start:pos]))
 			}
 
 			pos++
@@ -58,12 +58,12 @@ func parseNumber(input []rune, pos int) (float64, int, error) {
 	numberString := string(input[start:pos])
 
 	if numberString == "." {
-		return 0, pos, errInvalidNumber(numberString)
+		return 0, pos, wrapError(ErrInvalidNumber, "%q", numberString)
 	}
 
 	value, err := strconv.ParseFloat(numberString, 64)
 	if err != nil {
-		return 0, pos, errInvalidNumberCause(numberString, err)
+		return 0, pos, wrapError(ErrInvalidNumber, "%q: %v", numberString, err)
 	}
 
 	return value, pos, nil
@@ -197,7 +197,7 @@ func toRPN(expression string) ([]Token, error) {
 			unary := ch == '-' && expectOperand
 
 			if expectOperand && !unary {
-				return nil, errUnexpectedOperator(ch)
+				return nil, wrapError(ErrUnexpectedOperator, "%q", ch)
 			}
 
 			pushOperator(&output, &operators,
@@ -212,7 +212,7 @@ func toRPN(expression string) ([]Token, error) {
 			continue
 		}
 
-		return nil, errUnexpectedChar(ch)
+		return nil, wrapError(ErrUnexpectedChar, "%q", ch)
 	}
 
 	if err := flushOperators(&output, &operators); err != nil {

@@ -14,7 +14,7 @@ func evaluateRPN(tokens []Token) (float64, error) {
 			}
 
 		default:
-			return 0, errUnknownTokenType(token.Type)
+			return 0, wrapError(ErrUnknownTokenType, "%v", token.Type)
 		}
 	}
 
@@ -35,7 +35,7 @@ func evaluateOperator(values *Stack[float64], op Operator) error {
 
 func evaluateUnary(values *Stack[float64], op Operator) error {
 	if values.Empty() {
-		return errMissingUnaryOperand(op.Op)
+		return wrapError(ErrMissingOperand, "unary %q", op.Op)
 	}
 
 	value := values.Pop()
@@ -46,13 +46,13 @@ func evaluateUnary(values *Stack[float64], op Operator) error {
 		return nil
 
 	default:
-		return errUnknownUnaryOperator(op.Op)
+		return wrapError(ErrUnknownOperator, "unary %q", op.Op)
 	}
 }
 
 func evaluateBinary(values *Stack[float64], op Operator) error {
 	if values.Len() < 2 {
-		return errNotEnoughOperands(op.Op)
+		return wrapError(ErrNotEnoughOperands, "%q", op.Op)
 	}
 
 	right := values.Pop()
@@ -78,7 +78,7 @@ func evaluateBinary(values *Stack[float64], op Operator) error {
 		result = left / right
 
 	default:
-		return errUnknownOperator(op.Op)
+		return wrapError(ErrUnknownOperator, "%q", op.Op)
 	}
 
 	values.Push(result)
